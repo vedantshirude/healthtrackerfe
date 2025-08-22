@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Typography, Paper, Box, List, ListItem, ListItemText, Button, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, TextField } from '@mui/material';
+import { Container, Typography, Paper, Box, List, ListItem, ListItemText, Button, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, TextField, Grid } from '@mui/material';
 
 const UpcomingEvents = ({ events, setEvents, currentUser }) => {
   const [registerDialogOpen, setRegisterDialogOpen] = useState(false);
@@ -68,50 +68,56 @@ const UpcomingEvents = ({ events, setEvents, currentUser }) => {
           <Typography variant="subtitle1" align="center" color="text.secondary" gutterBottom>
             Stay updated and register for health and fitness events!
           </Typography>
-          <List>
+          <Grid container spacing={2}>
             {events.length === 0 && (
-              <ListItem>
-                <ListItemText primary="No upcoming events." />
-              </ListItem>
+              <Grid item xs={12}>
+                <Typography variant="body1" align="center" color="text.secondary">
+                  No upcoming events.
+                </Typography>
+              </Grid>
             )}
             {events.map((event, idx) => {
               const registrationOpen = isRegistrationOpen(event.lastRegDate);
               return (
-                <ListItem key={idx} sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
-                  <ListItemText
-                    primary={
-                      <>
-                        <Typography variant="h6" fontWeight={700} color="black">
-                          {event.title}
-                        </Typography>
-                        <Typography variant="body2" color="#1976d2">
-                          Event Date: <b>{event.date}</b>
-                        </Typography>
-                        <Typography variant="body2" color="#d32f2f">
-                          Last Registration Date: <b>{event.lastRegDate || 'N/A'}</b>
-                        </Typography>
-                      </>
-                    }
-                    secondary={event.description}
-                  />
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    sx={{ mt: 1, fontWeight: 600 }}
-                    onClick={() => handleRegisterClick(idx)}
-                    disabled={!registrationOpen}
-                  >
-                    {registrationOpen ? 'Register' : 'Registration Closed'}
-                  </Button>
-                  {event.registrations.length > 0 && (
-                    <Typography variant="caption" sx={{ mt: 1 }}>
-                      Registered: {event.registrations.length}
+                <Grid item xs={12} key={idx}>
+                  <Box sx={{
+                    p: { xs: 1, sm: 2 },
+                    borderRadius: 2,
+                    background: '#fff',
+                    boxShadow: 1,
+                    mb: 2
+                  }}>
+                    <Typography variant="subtitle1" fontWeight={600} color="#1976d2">
+                      {event.title}
                     </Typography>
-                  )}
-                </ListItem>
+                    <Typography variant="body2" color="text.secondary">
+                      {event.description}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Date: {event.date}
+                    </Typography>
+                    <Button
+                      variant="contained"
+                      size="small"
+                      sx={{
+                        mt: 1,
+                        fontSize: { xs: '0.9rem', sm: '1rem' }
+                      }}
+                      onClick={() => handleRegisterClick(idx)}
+                      disabled={!registrationOpen}
+                    >
+                      {registrationOpen ? 'Register' : 'Registration Closed'}
+                    </Button>
+                    {event.registrations.length > 0 && (
+                      <Typography variant="caption" sx={{ mt: 1 }}>
+                        Registered: {event.registrations.length}
+                      </Typography>
+                    )}
+                  </Box>
+                </Grid>
               );
             })}
-          </List>
+          </Grid>
         </Paper>
         {/* Registration Dialog */}
         <Dialog open={registerDialogOpen} onClose={() => setRegisterDialogOpen(false)}>

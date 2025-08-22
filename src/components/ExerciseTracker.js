@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Typography, TextField, Button, Paper, Box, MenuItem, List, ListItem, ListItemText, Divider } from '@mui/material';
+import { Container, Typography, TextField, Button, Paper, Box, MenuItem, List, ListItem, ListItemText, Divider, Grid } from '@mui/material';
 
 const defaultExercises = [
   'Bench Press',

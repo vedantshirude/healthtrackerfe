@@ -4,11 +4,13 @@ import ExerciseTracker from './components/ExerciseTracker';
 import UpcomingEvents from './components/UpcomingEvents';
 import AdminEventsManager from './components/AdminEventsManager';
 import LoginPage from './components/LoginPage';
-import { Box, Button, Drawer, List, ListItem, ListItemIcon, ListItemText, Toolbar, Typography } from '@mui/material';
+import ChatAICard from './components/ChatAICard';
+import { Box, Button, Drawer, List, ListItem, ListItemIcon, ListItemText, Toolbar, Grid } from '@mui/material';
 import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
 import DirectionsRunIcon from '@mui/icons-material/DirectionsRun';
 import EventIcon from '@mui/icons-material/Event';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
 
 // Animated gym background styles for the whole screen (lighter, more vibrant)
 const gymBgStyle = {
@@ -61,7 +63,8 @@ const CARD_OPTIONS = [
   { key: 'health', label: 'Health Tracker', icon: <FitnessCenterIcon /> },
   { key: 'exercise', label: 'Exercise Tracker', icon: <DirectionsRunIcon /> },
   { key: 'events', label: 'Upcoming Events', icon: <EventIcon /> },
-  { key: 'admin', label: 'Manage Events', icon: <AdminPanelSettingsIcon />, adminOnly: true }
+  { key: 'admin', label: 'Manage Events', icon: <AdminPanelSettingsIcon />, adminOnly: true },
+  { key: 'chatai', label: "Vedant's AI", icon: <SmartToyIcon /> }
 ];
 
 function App() {
@@ -88,8 +91,6 @@ function App() {
     }
   ]);
 
-  const [showLoginEffect, setShowLoginEffect] = useState(false);
-
   useEffect(() => {
     const interval = setInterval(() => {
       const currentDate = new Date().toDateString();
@@ -101,14 +102,7 @@ function App() {
     return () => clearInterval(interval);
   }, [today]);
 
-  // Simulate login for demo (replace with real Google OAuth logic)
-  const handleLogin = () => {
-    setShowLoginEffect(true);
-    setTimeout(() => {
-      setIsAuthenticated(true);
-      setShowLoginEffect(false);
-    }, 1800); // Animation duration
-  };
+  const handleLogin = () => setIsAuthenticated(true);
   const handleLogout = () => setIsAuthenticated(false);
 
   // Maintain state for each card
@@ -117,78 +111,212 @@ function App() {
   const [upcomingEventsState, setUpcomingEventsState] = useState({});
   const [adminEventsManagerState, setAdminEventsManagerState] = useState({});
 
-  // Render selected card
-  const renderCard = () => {
-    switch (selectedCard) {
-      case 'health':
-        return (
-          <HealthTracker
-            state={healthTrackerState}
-            setState={setHealthTrackerState}
-          />
-        );
-      case 'exercise':
-        return (
-          <ExerciseTracker
-            key={exerciseKey}
-            state={exerciseTrackerState}
-            setState={setExerciseTrackerState}
-          />
-        );
-      case 'events':
-        return (
-          <UpcomingEvents
-            events={events}
-            setEvents={setEvents}
-            currentUser={currentUser}
-            state={upcomingEventsState}
-            setState={setUpcomingEventsState}
-          />
-        );
-      case 'admin':
-        return currentUser.isAdmin ? (
-          <AdminEventsManager
-            events={events}
-            setEvents={setEvents}
-            currentUser={currentUser}
-            state={adminEventsManagerState}
-            setState={setAdminEventsManagerState}
-          />
-        ) : null;
-      default:
-        return null;
-    }
-  };
+  // Responsive sidebar width
+  const drawerWidth = 220;
 
+  // Responsive main content area
   return (
-    <Box sx={{ minHeight: '100vh', width: '100vw', position: 'relative', display: 'flex' }}>
-      {/* Gym Aesthetic Animated Background */}
+    <Box
+      sx={{
+        minHeight: '100vh',
+        width: '100vw',
+        position: 'relative',
+        display: 'flex',
+        bgcolor: '#f5f7fa',
+        flexDirection: { xs: 'column', sm: 'row' }
+      }}
+    >
+      {!isAuthenticated ? (
+        <LoginPage onLogin={handleLogin} />
+      ) : (
+        <>
+          {/* Sidebar Drawer */}
+          <Drawer
+            variant="permanent"
+            sx={{
+              width: { xs: '100vw', sm: 70, md: drawerWidth },
+              height: { xs: 60, sm: '100vh' },
+              flexShrink: 0,
+              [`& .MuiDrawer-paper`]: {
+                width: { xs: '100vw', sm: 70, md: drawerWidth },
+                height: { xs: 60, sm: '100vh' },
+                boxSizing: 'border-box',
+                background: 'linear-gradient(135deg, #e0f7fa 0%, #fffde4 100%)',
+                borderRight: 'none',
+                pt: { xs: 0, sm: 2 },
+                pb: { xs: 0, sm: 2 },
+                display: 'flex',
+                flexDirection: { xs: 'row', sm: 'column' },
+                alignItems: { xs: 'center', sm: 'stretch' },
+                justifyContent: { xs: 'center', sm: 'flex-start' },
+                transition: 'width 0.3s, height 0.3s'
+              }
+            }}
+          >
+            <Toolbar sx={{ display: { xs: 'none', sm: 'block' } }} />
+            <List sx={{ display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, width: '100%', p: 0 }}>
+              {CARD_OPTIONS.filter(opt => !opt.adminOnly || currentUser.isAdmin).map(opt => (
+                <ListItem
+                  button
+                  key={opt.key}
+                  selected={selectedCard === opt.key}
+                  onClick={() => setSelectedCard(opt.key)}
+                  sx={{
+                    mb: { xs: 0, sm: 1 },
+                    borderRadius: 2,
+                    bgcolor: selectedCard === opt.key ? '#1976d2' : 'transparent',
+                    color: selectedCard === opt.key ? '#fff' : '#1976d2',
+                    minHeight: { xs: 60, sm: 48 },
+                    px: { xs: 2, sm: 2 },
+                    justifyContent: 'center',
+                    flex: 1,
+                    '&:hover': {
+                      bgcolor: '#e3f2fd'
+                    }
+                  }}
+                >
+                  <ListItemIcon sx={{ color: selectedCard === opt.key ? '#fff' : '#1976d2', minWidth: 0, mr: 0, justifyContent: 'center' }}>
+                    {opt.icon}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={opt.label}
+                    primaryTypographyProps={{
+                      fontWeight: selectedCard === opt.key ? 700 : 500,
+                      fontSize: { xs: '0.75rem', sm: '1.1rem' },
+                      display: { xs: 'none', sm: 'block' }
+                    }}
+                    sx={{ display: { xs: 'none', sm: 'block' } }}
+                  />
+                </ListItem>
+              ))}
+            </List>
+            <Box sx={{ flexGrow: 1, display: { xs: 'none', sm: 'block' } }} />
+            <Box sx={{ p: { xs: 0, sm: 2 }, width: '100%' }}>
+              <Button
+                variant="outlined"
+                color="error"
+                onClick={handleLogout}
+                fullWidth
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: '0.85rem', sm: '1rem' },
+                  display: { xs: 'none', sm: 'block' }
+                }}
+              >
+                Log Out
+              </Button>
+            </Box>
+          </Drawer>
+          {/* Main Content Area */}
+          <Box
+            sx={{
+              flexGrow: 1,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'flex-start',
+              p: { xs: 1, sm: 3, md: 6 },
+              minHeight: '100vh',
+              transition: 'padding 0.3s',
+              width: '100%',
+              boxSizing: 'border-box'
+            }}
+          >
+            <Grid
+              container
+              spacing={2}
+              justifyContent="center"
+              alignItems="flex-start"
+              sx={{
+                width: '100%',
+                maxWidth: { xs: '100vw', sm: '900px', md: '1200px' },
+                mx: 'auto'
+              }}
+            >
+              <Grid item xs={12} sm={11} md={9} lg={7} sx={{ width: '100%' }}>
+                {/* All cards mounted, only selectedCard is visible */}
+                <Box sx={{ position: 'relative', width: '100%' }}>
+                  <Box sx={{ display: selectedCard === 'health' ? 'block' : 'none', width: '100%' }}>
+                    <HealthTracker
+                      state={healthTrackerState}
+                      setState={setHealthTrackerState}
+                    />
+                  </Box>
+                  <Box sx={{ display: selectedCard === 'exercise' ? 'block' : 'none', width: '100%' }}>
+                    <ExerciseTracker
+                      key={exerciseKey}
+                      state={exerciseTrackerState}
+                      setState={setExerciseTrackerState}
+                    />
+                  </Box>
+                  <Box sx={{ display: selectedCard === 'events' ? 'block' : 'none', width: '100%' }}>
+                    <UpcomingEvents
+                      events={events}
+                      setEvents={setEvents}
+                      currentUser={currentUser}
+                      state={upcomingEventsState}
+                      setState={setUpcomingEventsState}
+                    />
+                  </Box>
+                  {currentUser.isAdmin && (
+                    <Box sx={{ display: selectedCard === 'admin' ? 'block' : 'none', width: '100%' }}>
+                      <AdminEventsManager
+                        events={events}
+                        setEvents={setEvents}
+                        currentUser={currentUser}
+                        state={adminEventsManagerState}
+                        setState={setAdminEventsManagerState}
+                      />
+                    </Box>
+                  )}
+                  <Box sx={{ display: selectedCard === 'chatai' ? 'block' : 'none', width: '100%' }}>
+                    <ChatAICard />
+                  </Box>
+                </Box>
+              </Grid>
+            </Grid>
+          </Box>
+          {/* Floating Logout Button for mobile */}
+          {isAuthenticated && (
+            <Button
+              variant="contained"
+              color="error"
+              onClick={handleLogout}
+              sx={{
+                position: 'fixed',
+                bottom: 16,
+                right: 16,
+                zIndex: 1000,
+                display: { xs: 'flex', sm: 'none' },
+                fontWeight: 700,
+                boxShadow: 3,
+                borderRadius: 50,
+                px: 3,
+                py: 1.2,
+                fontSize: '1rem'
+              }}
+            >
+              Log Out
+            </Button>
+          )}
+        </>
+      )}
+      {/* Animated gym background */}
       <Box sx={gymBgStyle}>
         <style>
           {`
             @keyframes dumbbellMove {
-              0% { transform: rotate(-10deg) translateY(0); }
-              50% { transform: rotate(10deg) translateY(-20px); }
-              100% { transform: rotate(-10deg) translateY(0); }
+              0% { transform: rotate(-10deg) translateY(0);}
+              50% { transform: rotate(10deg) translateY(-20px);}
+              100% { transform: rotate(-10deg) translateY(0);}
             }
             @keyframes plateSpin {
-              0% { transform: rotate(0); }
-              100% { transform: rotate(360deg); }
+              0% { transform: rotate(0);}
+              100% { transform: rotate(360deg);}
             }
             @keyframes plateFloat {
-              0% { transform: translateY(0); }
-              50% { transform: translateY(30px); }
-              100% { transform: translateY(0); }
-            }
-            @keyframes loginFadeIn {
-              0% { opacity: 0; transform: scale(0.8);}
-              60% { opacity: 1; transform: scale(1.05);}
-              100% { opacity: 1; transform: scale(1);}
-            }
-            @keyframes confetti {
-              0% { opacity: 0; transform: translateY(-40px);}
-              30% { opacity: 1; }
-              100% { opacity: 0; transform: translateY(60px);}
+              0% { transform: translateY(0);}
+              50% { transform: translateY(30px);}
+              100% { transform: translateY(0);}
             }
           `}
         </style>
@@ -205,177 +333,6 @@ function App() {
         <Box sx={plateStyle('120px', '15%', '75%', '#ffb300', 'plateFloat 12s ease-in-out infinite')} />
         <Box sx={plateStyle('50px', '80%', '10%', '#e0e0e0', 'plateSpin 7s linear infinite')} />
       </Box>
-      {/* Login effect animation overlay */}
-      {showLoginEffect && (
-        <Box
-          sx={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100vw',
-            height: '100vh',
-            zIndex: 2000,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            background: 'rgba(255,255,255,0.85)',
-            animation: 'loginFadeIn 1.8s cubic-bezier(.4,0,.2,1)'
-          }}
-        >
-          <Box sx={{ textAlign: 'center' }}>
-            <Box sx={{ mb: 2 }}>
-              <svg width="120" height="120" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="55" fill="#e0f7fa" />
-                <text x="60" y="70" textAnchor="middle" fontSize="38" fontWeight="bold" fill="#1976d2">🎉</text>
-              </svg>
-            </Box>
-            <Typography variant="h4" fontWeight={700} color="#1976d2" sx={{ mb: 1 }}>
-              Welcome!
-            </Typography>
-            <Typography variant="h6" color="text.secondary">
-              Preparing your dashboard...
-            </Typography>
-            {/* Confetti animation */}
-            <Box sx={{ position: 'absolute', left: '50%', top: '60%', transform: 'translateX(-50%)', pointerEvents: 'none' }}>
-              {[...Array(18)].map((_, i) => (
-                <Box
-                  key={i}
-                  sx={{
-                    position: 'absolute',
-                    left: `${Math.random() * 400 - 200}px`,
-                    top: `${Math.random() * 60 - 30}px`,
-                    fontSize: `${Math.random() * 18 + 16}px`,
-                    color: ['#1976d2', '#ffb300', '#388e3c', '#d32f2f'][i % 4],
-                    opacity: 0,
-                    animation: `confetti 1.2s ${0.2 + Math.random()}s ease-in-out forwards`
-                  }}
-                >
-                  {['💪','🏋️','🏃','🥗','🎉','🏆'][i % 6]}
-                </Box>
-              ))}
-            </Box>
-          </Box>
-        </Box>
-      )}
-      {/* Show LoginPage if not authenticated */}
-      {!isAuthenticated && !showLoginEffect ? (
-        <LoginPage onLogin={handleLogin} />
-      ) : (
-        <>
-          {/* Sidebar Drawer */}
-          <Drawer
-            variant="permanent"
-            sx={{
-              width: 220,
-              flexShrink: 0,
-              [`& .MuiDrawer-paper`]: {
-                width: 220,
-                boxSizing: 'border-box',
-                background: 'linear-gradient(135deg, #e0f7fa 0%, #fffde4 100%)',
-                borderRight: 'none',
-                pt: 2
-              }
-            }}
-          >
-            <Toolbar />
-            <List>
-              {CARD_OPTIONS.filter(opt => !opt.adminOnly || currentUser.isAdmin).map(opt => (
-                <ListItem
-                  button
-                  key={opt.key}
-                  selected={selectedCard === opt.key}
-                  onClick={() => setSelectedCard(opt.key)}
-                  sx={{
-                    mb: 1,
-                    borderRadius: 2,
-                    bgcolor: selectedCard === opt.key ? '#1976d2' : 'transparent',
-                    color: selectedCard === opt.key ? '#fff' : '#1976d2',
-                    '&:hover': {
-                      bgcolor: '#e3f2fd'
-                    }
-                  }}
-                >
-                  <ListItemIcon sx={{ color: selectedCard === opt.key ? '#fff' : '#1976d2' }}>
-                    {opt.icon}
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={opt.label}
-                    primaryTypographyProps={{
-                      fontWeight: selectedCard === opt.key ? 700 : 500,
-                      fontSize: '1.1rem'
-                    }}
-                  />
-                </ListItem>
-              ))}
-            </List>
-            <Box sx={{ flexGrow: 1 }} />
-            <Box sx={{ p: 2 }}>
-              <Button
-                variant="outlined"
-                color="error"
-                onClick={handleLogout}
-                fullWidth
-                sx={{ fontWeight: 600 }}
-              >
-                Log Out
-              </Button>
-            </Box>
-          </Drawer>
-          {/* Main Content Area */}
-          <Box
-            sx={{
-              flexGrow: 1,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'flex-start',
-              p: { xs: 2, md: 6 },
-              minHeight: '100vh'
-            }}
-          >
-            {/* All cards mounted, only selectedCard is visible */}
-            <Box sx={{
-              width: { xs: '100%', md: '80%', lg: '60%' },
-              maxWidth: '900px',
-              mt: 4,
-              position: 'relative'
-            }}>
-              <Box sx={{ display: selectedCard === 'health' ? 'block' : 'none', width: '100%' }}>
-                <HealthTracker
-                  state={healthTrackerState}
-                  setState={setHealthTrackerState}
-                />
-              </Box>
-              <Box sx={{ display: selectedCard === 'exercise' ? 'block' : 'none', width: '100%' }}>
-                <ExerciseTracker
-                  key={exerciseKey}
-                  state={exerciseTrackerState}
-                  setState={setExerciseTrackerState}
-                />
-              </Box>
-              <Box sx={{ display: selectedCard === 'events' ? 'block' : 'none', width: '100%' }}>
-                <UpcomingEvents
-                  events={events}
-                  setEvents={setEvents}
-                  currentUser={currentUser}
-                  state={upcomingEventsState}
-                  setState={setUpcomingEventsState}
-                />
-              </Box>
-              {currentUser.isAdmin && (
-                <Box sx={{ display: selectedCard === 'admin' ? 'block' : 'none', width: '100%' }}>
-                  <AdminEventsManager
-                    events={events}
-                    setEvents={setEvents}
-                    currentUser={currentUser}
-                    state={adminEventsManagerState}
-                    setState={setAdminEventsManagerState}
-                  />
-                </Box>
-              )}
-            </Box>
-          </Box>
-        </>
-      )}
     </Box>
   );
 }

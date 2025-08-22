@@ -25,7 +25,7 @@ const svgBall = (
   </svg>
 );
 
-const API_BASE = 'https://localhost:7081';
+const API_BASE = 'https://healthtrackersolution.onrender.com';
 
 const LoginPage = ({ onLogin }) => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -43,9 +43,7 @@ const LoginPage = ({ onLogin }) => {
   // Generate 40 random positions and types for dumbbells and balls (memoized so it doesn't change on re-render)
   const bgItems = useMemo(() => (
     Array.from({ length: 40 }).map((_, i) => {
-      // Randomize type: 0 = dumbbell, 1 = ball
       const type = Math.random() > 0.4 ? 'dumbbell' : 'ball';
-      // Randomize position and animation duration
       const top = Math.random() * 90; // vh
       const left = Math.random() * 100; // vw
       const duration = 7 + Math.random() * 6; // 7-13s
@@ -86,7 +84,7 @@ const LoginPage = ({ onLogin }) => {
       }
       try {
         const res = await fetch(SIGNUP_API, {
-          method: 'PUT',
+          method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name,
@@ -236,10 +234,11 @@ const LoginPage = ({ onLogin }) => {
         <Paper
           elevation={12}
           sx={{
-            p: 5,
+            p: { xs: 2, sm: 3, md: 5 },
             borderRadius: 4,
-            minWidth: 340,
-            maxWidth: 380,
+            minWidth: { xs: '90vw', sm: 340 },
+            maxWidth: { xs: '95vw', sm: 380 },
+            width: { xs: '100%', sm: 'auto' },
             background: 'rgba(30, 32, 38, 0.92)',
             boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.20)',
             display: 'flex',
@@ -252,7 +251,7 @@ const LoginPage = ({ onLogin }) => {
             variant="h5"
             fontWeight={700}
             color="#fff"
-            sx={{ mb: 2, letterSpacing: 1 }}
+            sx={{ mb: 2, letterSpacing: 1, fontSize: { xs: '1.3rem', sm: '1.7rem' } }}
           >
             {isSignUp ? 'Sign Up' : 'Sign In'}
           </Typography>
@@ -260,7 +259,12 @@ const LoginPage = ({ onLogin }) => {
           <Box
             component="form"
             onSubmit={handleSubmit}
-            sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}
+            sx={{
+              width: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2,
+            }}
           >
             {isSignUp && (
               <TextField
@@ -271,7 +275,8 @@ const LoginPage = ({ onLogin }) => {
                 variant="filled"
                 sx={{
                   input: { color: '#fff', background: '#23272f' },
-                  label: { color: '#bbb' }
+                  label: { color: '#bbb' },
+                  fontSize: { xs: '1rem', sm: '1.1rem' }
                 }}
               />
             )}
@@ -288,7 +293,8 @@ const LoginPage = ({ onLogin }) => {
               variant="filled"
               sx={{
                 input: { color: '#fff', background: '#23272f' },
-                label: { color: '#bbb' }
+                label: { color: '#bbb' },
+                fontSize: { xs: '1rem', sm: '1.1rem' }
               }}
             />
             <TextField
@@ -300,7 +306,8 @@ const LoginPage = ({ onLogin }) => {
               variant="filled"
               sx={{
                 input: { color: '#fff', background: '#23272f' },
-                label: { color: '#bbb' }
+                label: { color: '#bbb' },
+                fontSize: { xs: '1rem', sm: '1.1rem' }
               }}
             />
             <Button
@@ -309,18 +316,20 @@ const LoginPage = ({ onLogin }) => {
               size="large"
               sx={{
                 mt: 2,
-                py: 1.5,
+                py: { xs: 1, sm: 1.5 },
                 borderRadius: 3,
                 background: 'linear-gradient(45deg, #1976d2 0%, #388e3c 100%)',
                 color: '#fff',
                 fontWeight: 600,
                 letterSpacing: 0.5,
+                fontSize: { xs: '1rem', sm: '1.1rem' },
                 transition: 'background 0.3s',
                 '&:hover': {
                   background: 'linear-gradient(45deg, #155a8a 0%, #2e7031 100%)',
                 }
               }}
               disabled={loading}
+              fullWidth
             >
               {loading ? 'Loading...' : isSignUp ? 'Sign Up' : 'Sign In'}
             </Button>
@@ -330,10 +339,12 @@ const LoginPage = ({ onLogin }) => {
                 mt: 1,
                 color: '#bbb',
                 textTransform: 'none',
+                fontSize: { xs: '0.95rem', sm: '1rem' },
                 '&:hover': {
                   color: '#fff',
                 }
               }}
+              fullWidth
             >
               {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
             </Button>
@@ -341,7 +352,7 @@ const LoginPage = ({ onLogin }) => {
               <Typography
                 variant="body2"
                 color="error"
-                sx={{ mt: 2, textAlign: 'center' }}
+                sx={{ mt: 2, textAlign: 'center', fontSize: { xs: '0.95rem', sm: '1rem' } }}
               >
                 {error}
               </Typography>
