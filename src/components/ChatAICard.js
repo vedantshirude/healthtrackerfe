@@ -1,6 +1,6 @@
 // filepath: c:\GitHubRepo\HealthTrackerFE\healthtrackerfe\src\components\ChatAICard.js
 import React, { useState } from 'react';
-import { Box, Paper, Typography, TextField, Button, CircularProgress, Avatar } from '@mui/material';
+import { Box, Paper, Typography, TextField, Button, CircularProgress } from '@mui/material';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 
 const OPENROUTER_API = "https://openrouter.ai/api/v1/chat/completions";
@@ -22,7 +22,7 @@ const ChatAICard = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": "Bearer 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" // Replace with your actual key
+          "Authorization": "Bearer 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" // <-- Add your key here
         },
         body: JSON.stringify({
           model: "openai/gpt-3.5-turbo",
@@ -43,77 +43,21 @@ const ChatAICard = () => {
 
   return (
     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
-      <Paper elevation={6} sx={{
-        p: { xs: 2, sm: 4 },
-        borderRadius: 4,
-        width: '100%',
-        maxWidth: 500,
-        background: 'linear-gradient(135deg, #fffde4 0%, #e0f7fa 100%)',
-        textAlign: 'center',
-        mx: 'auto'
-      }}>
+      <Paper elevation={6} sx={{ p: 4, borderRadius: 4, width: '100%', maxWidth: 500, background: 'linear-gradient(135deg, #fffde4 0%, #e0f7fa 100%)', textAlign: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
-          <Avatar sx={{ bgcolor: "#1976d2", mr: 2 }}>
-            <SmartToyIcon sx={{ fontSize: 32, color: "#fff" }} />
-          </Avatar>
+          <SmartToyIcon sx={{ fontSize: 40, color: "#1976d2", mr: 1 }} />
           <Typography variant="h5" fontWeight={700} color="#1976d2">
-            Welcome to Vedant's AI
+            AI Chat (Free)
           </Typography>
         </Box>
         <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 2 }}>
-          Chat with your personal AI assistant!
+          Chat with a free AI model!
         </Typography>
-        <Box sx={{
-          minHeight: 120,
-          maxHeight: 220,
-          overflowY: 'auto',
-          mb: 2,
-          background: '#f5f7fa',
-          borderRadius: 2,
-          p: 2,
-          boxShadow: 1,
-        }}>
+        <Box sx={{ minHeight: 120, maxHeight: 200, overflowY: 'auto', mb: 2, background: '#f5f7fa', borderRadius: 2, p: 2 }}>
           {messages.map((msg, idx) => (
-            <Box
-              key={idx}
-              sx={{
-                display: 'flex',
-                flexDirection: msg.role === "user" ? "row-reverse" : "row",
-                alignItems: 'flex-start',
-                mb: 2
-              }}
-            >
-              <Avatar
-                sx={{
-                  bgcolor: msg.role === "user" ? "#1976d2" : "#388e3c",
-                  width: 32,
-                  height: 32,
-                  fontSize: 18,
-                  mr: msg.role === "user" ? 0 : 1,
-                  ml: msg.role === "user" ? 1 : 0
-                }}
-              >
-                {msg.role === "user" ? "U" : <SmartToyIcon sx={{ fontSize: 20 }} />}
-              </Avatar>
-              <Box
-                sx={{
-                  bgcolor: msg.role === "user" ? "#e3f2fd" : "#e8f5e9",
-                  color: "#222",
-                  borderRadius: 2,
-                  px: 2,
-                  py: 1,
-                  maxWidth: "75%",
-                  boxShadow: 1,
-                  fontSize: { xs: '0.98rem', sm: '1.05rem' },
-                  ml: msg.role === "user" ? 0 : 1,
-                  mr: msg.role === "user" ? 1 : 0
-                }}
-              >
-                <Typography sx={{ fontWeight: 500 }}>
-                  {msg.content}
-                </Typography>
-              </Box>
-            </Box>
+            <Typography key={idx} align={msg.role === "user" ? "right" : "left"} sx={{ mb: 1, color: msg.role === "user" ? "#1976d2" : "#388e3c" }}>
+              <b>{msg.role === "user" ? "You" : "AI"}:</b> {msg.content}
+            </Typography>
           ))}
         </Box>
         <TextField
